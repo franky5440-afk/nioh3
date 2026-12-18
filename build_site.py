@@ -361,6 +361,9 @@ def main():
     (SITE / "robots.txt").write_text(robots_txt(), encoding="utf-8")
     (SITE / "sitemap.xml").write_text(sitemap_xml(), encoding="utf-8")
     (SITE / "llms.txt").write_text(llms_txt(), encoding="utf-8")
+    # Google Search Console 驗證檔（勿刪，刪了驗證會失效）
+    (SITE / "google7de6304cb8cc2ca7.html").write_text(
+        "google-site-verification: google7de6304cb8cc2ca7.html", encoding="utf-8")
     shutil.copytree(BASE / "static", SITE / "static")
     vol_summary = ", ".join(
         f"{v['id']}={v['chapter_count']}" for v in story.get("volumes", [])
