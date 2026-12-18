@@ -3,6 +3,8 @@
 import json
 import re
 import shutil
+from collections import Counter
+from datetime import date
 from pathlib import Path
 
 import markdown as md_lib
@@ -184,12 +186,82 @@ def build_story() -> dict:
     }
 
 
+
+# ---------- 決策層正規化（2026-12-18 重構，單機動作遊戲版） ----------
+# nioh3 無賽季/BD meta 過期問題，決策層是「依需求找攻略」：
+# guides_all 三語合併（分類中文名、found_days_ago、is_new）、
+# category_stats 各分類筆數、影片 labels 標題關鍵字標籤。
+# 只寫進產出的 site.json，不回寫 data/ 原始快照；app.py import 同一支。
+CATEGORY_ZH = {
+    "boss": "Boss 攻略", "build": "配裝 Build", "weapon": "武器流派",
+    "beginner": "新手入門", "walkthrough": "流程任務", "collect": "收集要素",
+    "trophy": "白金成就", "news": "情報更新", "general": "綜合",
+}
+NEW_DAYS = 30  # found_date 在此天數內標「新」
+
+VIDEO_LABELS = [
+    ("Boss教學", ["boss", "ボス", "打法", "攻略法"]),
+    ("無傷", ["無傷", "no damage", "no hit", "ノーダメージ", "ノーヒット"]),
+    ("收集", ["收集", "全收集", "collectible", "収集", "コンプリート"]),
+    ("全流程", ["全流程", "流程攻略", "walkthrough", "playthrough", "実況", "攻略チャート"]),
+    ("新手", ["新手", "入門", "beginner", "初心者", "始め方"]),
+    ("配裝", ["配裝", "build", "ビルド", "装備構成", "輪椅"]),
+    ("教學", ["教學", "解析", "怎麼", "how to", "tutorial", "guide", "解説", "やり方"]),
+]
+
+
+def video_labels(title):
+    t = (title or "").lower()
+    return [label for label, kws in VIDEO_LABELS if any(k in t for k in kws)]
+
+
+def _found_days_ago(raw, today):
+    try:
+        return max((today - date.fromisoformat(str(raw)[:10])).days, 0)
+    except (ValueError, TypeError):
+        return None
+
+
+def enrich(merged, today=None):
+    """就地補上 guides_all / category_stats / 影片 labels，回傳 merged。"""
+    today = today or date.today()
+    guides_all = []
+    for lang in ("zh", "en", "ja"):
+        for g in merged.get(f"guides_{lang}") or []:
+            item = dict(g)
+            item["lang"] = item.get("lang") or lang
+            item["category_zh"] = CATEGORY_ZH.get(item.get("category"), item.get("category") or "綜合")
+            days = _found_days_ago(item.get("found_date"), today)
+            item["found_days_ago"] = days
+            item["is_new"] = days is not None and days <= NEW_DAYS
+            guides_all.append(item)
+    guides_all.sort(key=lambda g: g.get("found_date") or "", reverse=True)
+    merged["guides_all"] = guides_all
+
+    stats = {}
+    for lang in ("zh", "en", "ja"):
+        counts = Counter(g.get("category") or "general"
+                         for g in guides_all if g["lang"] == lang)
+        stats[lang] = [
+            {"category": cat, "category_zh": CATEGORY_ZH.get(cat, cat), "count": n}
+            for cat, n in counts.most_common()
+        ]
+    merged["category_stats"] = stats
+
+    for key, val in merged.items():
+        if key.startswith("videos_") and isinstance(val, list):
+            for v in val:
+                v["labels"] = video_labels(v.get("title"))
+    return merged
+
+
 def main():
     merged = {}
     for name in SECTIONS:
         p = DATA / f"{name}.json"
         merged[name] = json.loads(p.read_text(encoding="utf-8")) if p.exists() else ([] if name != "meta" else {})
 
+    enrich(merged)
     story = build_story()
 
     if SITE.exists():
@@ -209,7 +281,7 @@ def main():
         f"{v['id']}={v['chapter_count']}" for v in story.get("volumes", [])
     )
     print(
-        f"site built: {sum(len(merged[k]) for k in merged if k.startswith('guides'))} guides, "
+        f"site built: {len(merged.get('guides_all') or [])} guides, "
         f"{sum(len(merged[k]) for k in ('videos_hot_zh', 'videos_hot_en', 'videos_new_zh', 'videos_new_en'))} videos, "
         f"story volumes=[{vol_summary}] main_chapters={story.get('chapter_count', 0)}"
     )

@@ -102,3 +102,14 @@ git add data/ && git -c core.editor=true rebase --continue && git push
 - 本機 cron 與雲端 Actions 雙排程並存是刻意設計（互為備援），攻略庫去重機制保證不衝突，不要「幫忙」移除其中一個
 - `venv/`、`logs/`、`site/` 都不入 git；臨時探測腳本用完即刪，不留根目錄
 - 使用者環境是 2012 年老 iMac：scraper 全程約 3–5 分鐘屬正常，不要為了加速建議需要大量運算的方案
+
+## 攻略決策層（2026-12-18 重構，單機動作遊戲版）
+
+- nioh3 無賽季/BD meta，決策層是「依需求找攻略」，不做當季/新鮮度降權
+- 正規化只發生在產出的 `site.json`（`build_site.py enrich()`：`guides_all` 三語合併含
+  `category_zh`/`found_days_ago`/`is_new`、`category_stats`、影片 `labels`），不回寫 `data/`；
+  app.py import 同一支 `enrich()`，搜尋改吃 `guides_all`
+- 前端攻略區是統一列表＋篩選（語言/分類 chips 附筆數/關鍵字/來源/排序），點卡開詳情抽屜，
+  外連只在抽屜底部；影片標籤詞彙是 Boss教學/無傷/收集/全流程/新手/配裝/教學
+- hero 預留影片介面 `static/hero.mp4` + `static/hero-poster.webp`（poster 暫用 hero-samurai.webp），
+  保留 HTML 排版字與亮色象牙白；桌機 100svh、手機 72svh，reduced-motion 不自動播

@@ -724,3 +724,72 @@ body::after {
   .hero-title .line > span { transform: none !important; }
   .guide-card, .video-card, .thread-item, .tweet-item { opacity: 1 !important; transform: none !important; }
 }
+
+/* ---------- 決策層篩選列（2026-12-18 重構） ---------- */
+.filter-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.filter-input, .filter-select {
+  background: var(--card); border: 1px solid var(--border); border-radius: 999px;
+  color: var(--text); padding: 8px 16px; font-size: 14px; font-family: inherit;
+}
+.filter-input { flex: 1; min-width: 200px; outline: none; }
+.filter-input:focus, .filter-select:focus { border-color: var(--gold); }
+.filter-check { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: 14px; cursor: pointer; }
+.filter-check input { accent-color: var(--gold); width: 16px; height: 16px; }
+.result-count { color: var(--muted); font-size: 13px; }
+.guide-card { cursor: pointer; }
+.guide-card:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.tag.new-tag { background: rgba(176,67,63,.22); color: #e8a09c; font-weight: 700; }
+.found-label { margin-left: auto; white-space: nowrap; }
+.video-labels { display: flex; gap: 6px; flex-wrap: wrap; padding: 0 14px 12px; }
+
+/* ---------- 攻略詳情抽屜 ---------- */
+body.drawer-open { overflow: hidden; }
+.drawer-backdrop {
+  position: fixed; inset: 0; z-index: 90; background: rgba(5,4,3,.66);
+  backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+}
+.guide-drawer {
+  position: fixed; top: 0; right: 0; z-index: 91; height: 100dvh;
+  width: min(460px, 100vw); overflow-y: auto;
+  background: var(--card2); border-left: 1px solid var(--border);
+  padding: 28px 26px 36px; box-shadow: -18px 0 48px rgba(0,0,0,.45);
+  animation: drawerIn .32s var(--ease, ease) both;
+}
+@keyframes drawerIn { from { transform: translateX(48px); opacity: 0 } to { transform: none; opacity: 1 } }
+.drawer-close {
+  position: absolute; top: 14px; right: 14px; width: 36px; height: 36px;
+  background: var(--card); color: var(--muted); border: 1px solid var(--border);
+  border-radius: 50%; font-size: 15px;
+}
+.drawer-close:hover { color: var(--text); border-color: var(--gold); }
+.drawer-title { font-family: "Noto Serif TC", serif; font-size: 20px; line-height: 1.45; padding-right: 42px; margin-bottom: 14px; }
+.drawer-snippet { color: var(--muted); font-size: 14.5px; line-height: 1.8; margin-bottom: 20px; }
+.drawer-rows { display: flex; flex-direction: column; margin-bottom: 8px; }
+.drawer-row { display: flex; gap: 14px; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+.drawer-row dt { min-width: 72px; color: var(--muted); }
+.drawer-row dd { color: var(--text); }
+.drawer-subtitle { font-size: 15px; color: var(--gold-hi); margin: 20px 0 10px; }
+.drawer-videos { list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 14px; }
+.drawer-videos a:hover { color: var(--gold-hi); }
+.drawer-link {
+  display: inline-flex; align-items: center; gap: 8px; margin-top: 26px;
+  background: linear-gradient(135deg, var(--gold), #a88318); color: #14120c;
+  font-weight: 700; font-size: 14.5px; padding: 12px 22px; border-radius: 999px;
+}
+.drawer-link .ext-icon { margin: 0; color: #14120c; }
+.drawer-link:hover { filter: brightness(1.12); }
+
+/* ---------- hero 影片介面（檔案之後放入，poster 先行） ---------- */
+.hero-video {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; object-position: center 38%;
+}
+@media (max-width: 640px) {
+  /* 手機 hero 降高，探索入口首屏可見；桌機 100svh 不變 */
+  .hero { height: 72svh; min-height: 480px; }
+  .hero-ui { padding-bottom: clamp(72px, 12vh, 120px); }
+  .guide-drawer { width: 100vw; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .guide-drawer { animation: none; }
+}

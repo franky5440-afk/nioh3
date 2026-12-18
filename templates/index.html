@@ -11,6 +11,11 @@
 </head>
 <body>
 <section class="hero" id="hero">
+  <!-- hero 影片版（A 披風飄揚，象牙白武士雕像）：static/hero.mp4 循環播放，排版字保留在 HTML。 -->
+  <video class="hero-video" id="heroVideo" autoplay muted loop playsinline preload="auto"
+         poster="static/hero-poster.webp" aria-hidden="true" tabindex="-1">
+    <source src="static/hero.mp4" type="video/mp4">
+  </video>
   <div class="hero-wall" id="heroWall"></div>
   <div class="hero-img"  id="heroImg"></div>
   <div class="hero-halo" id="heroHalo"></div>
@@ -103,12 +108,21 @@
       <span class="meta-time" data-meta="guides"></span>
     </div>
     <div class="controls">
-      <div class="pill-group" data-lang-for="guides">
-        <button class="pill active" data-lang="zh">中文區</button>
-        <button class="pill" data-lang="en">English</button>
-        <button class="pill" data-lang="ja">日本語</button>
+      <div class="filter-row">
+        <div class="pill-group" data-lang-for="guides">
+          <button class="pill active" data-lang="zh">中文區</button>
+          <button class="pill" data-lang="en">English</button>
+          <button class="pill" data-lang="ja">日本語</button>
+        </div>
+        <input type="search" id="guideKeyword" class="filter-input" placeholder="關鍵字過濾（標題＋摘要）…" autocomplete="off">
+        <select id="guideSource" class="filter-select" aria-label="來源篩選"></select>
+        <select id="guideSort" class="filter-select" aria-label="排序">
+          <option value="found">最近新增</option>
+          <option value="title">標題</option>
+        </select>
       </div>
       <div class="chip-row" id="guideChips"></div>
+      <p class="result-count" id="guideCount"></p>
     </div>
     <div id="guideSections"></div>
   </section>
@@ -119,10 +133,13 @@
       <span class="meta-time" data-meta="videos_hot"></span>
     </div>
     <div class="controls">
+      <div class="filter-row">
       <div class="pill-group" data-lang-for="hot">
         <button class="pill active" data-lang="zh">中文區</button>
         <button class="pill" data-lang="en">English</button>
         <button class="pill" data-lang="ja">日本語</button>
+      </div>
+      <label class="filter-check"><input type="checkbox" id="hotQualityOnly"> 只看教學／無傷</label>
       </div>
     </div>
     <div class="video-grid" id="hotGrid"></div>
@@ -134,10 +151,13 @@
       <span class="meta-time" data-meta="videos_new"></span>
     </div>
     <div class="controls">
+      <div class="filter-row">
       <div class="pill-group" data-lang-for="new">
         <button class="pill active" data-lang="zh">中文區</button>
         <button class="pill" data-lang="en">English</button>
         <button class="pill" data-lang="ja">日本語</button>
+      </div>
+      <label class="filter-check"><input type="checkbox" id="newQualityOnly"> 只看教學／無傷</label>
       </div>
     </div>
     <div class="video-grid" id="newGrid"></div>
@@ -183,6 +203,12 @@
     </article>
   </section>
 </main>
+
+<div class="drawer-backdrop hidden" id="guideDrawerBackdrop"></div>
+<aside class="guide-drawer hidden" id="guideDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+  <button class="drawer-close" id="drawerClose" aria-label="關閉">✕</button>
+  <div id="drawerBody"></div>
+</aside>
 
 <footer class="site-footer">
   <p>資料每日自動更新</p>

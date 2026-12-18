@@ -25,8 +25,8 @@ python3 -m venv venv
 
 | 分頁 | 內容 | 資料檔 |
 |------|------|--------|
-| 攻略庫 | 全網搜尋文字／圖文攻略，累積式攻略庫，分中文區、English、日本語，再依 Boss、配裝、武器、新手、流程、收集、白金、情報等類別分區 | `data/guides_{zh,en,ja}.json` |
-| 熱門影片 TOP10 | YouTube 每日熱門攻略影片（依觀看數），分中文、英文、日文區 | `data/videos_hot_{zh,en,ja}.json` |
+| 攻略庫 | 全網搜尋文字／圖文攻略，累積式攻略庫；決策層篩選：語言（中文/English/日本語）、分類 chips（Boss、配裝、武器、新手、流程、收集、白金、情報，附筆數）、關鍵字、來源、排序（最近新增/標題），卡片點開抽屜看完整摘要再跳原站，30 天內新增標「新」 | `data/guides_{zh,en,ja}.json` |
+| 熱門影片 TOP10 | YouTube 每日熱門攻略影片（依觀看數），分中文、英文、日文區；標題自動標籤（Boss教學/無傷/收集/全流程/新手/配裝/教學），可切換只看教學／無傷 | `data/videos_hot_{zh,en,ja}.json` |
 | 最新影片 | YouTube 每日最新發布攻略影片各 10 部，分中文、英文、日文區 | `data/videos_new_{zh,en,ja}.json` |
 | 巴哈討論區 | 巴哈姆特仁王哈啦區（bsn=8448）最新 10 篇討論（已排除置頂公告） | `data/bahamut.json` |
 | X 推文 | X（Twitter）上含「仁王3 / Nioh 3」的相關推文與官方 @nioh_game 動態，累積式，分中文、英文、日文區 | `data/tweets_{zh,en,ja}.json` |

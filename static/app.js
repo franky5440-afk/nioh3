@@ -3,7 +3,7 @@ const CAT_LABELS = {
   walkthrough: "流程任務", collect: "收集要素", trophy: "白金成就", news: "情報更新", general: "綜合",
 };
 
-const state = { data: null, guidesLang: "zh", hotLang: "zh", newLang: "zh", tweetsLang: "zh", guideCategory: "all", activeTab: "guides" };
+const state = { data: null, guidesLang: "zh", hotLang: "zh", newLang: "zh", tweetsLang: "zh", guideCategory: "all", guideKeyword: "", guideSource: "all", guideSort: "found", hotQualityOnly: false, newQualityOnly: false, activeTab: "guides" };
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => document.querySelectorAll(s);
 
@@ -23,13 +23,23 @@ function fmtViews(n) {
 
 const EXT_ICON = '<svg class="ext-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14L21 3"/></svg>';
 
+const LANG_LABELS = { zh: "中文", en: "English", ja: "日本語" };
+
+function foundLabel(g) {
+  if (typeof g.found_days_ago !== "number") return g.found_date ? `${esc(g.found_date)} 新增` : "";
+  if (g.found_days_ago === 0) return "今天新增";
+  return `${g.found_days_ago} 天前新增`;
+}
+
 function guideCard(g) {
-  return `<article class="guide-card">
-    <h4><a href="${esc(g.url)}" target="_blank" rel="noopener noreferrer">${esc(g.title)}</a></h4>
+  return `<article class="guide-card" data-guide-id="${esc(g.id)}" tabindex="0" role="button" aria-label="查看攻略摘要：${esc(g.title)}">
+    <h4>${esc(g.title)}</h4>
     <p class="snippet">${esc(g.snippet)}</p>
     <div class="card-foot">
-      <span class="tag gold">${CAT_LABELS[g.category] || esc(g.category)}</span>
-      <span>${esc(g.source)}</span>${EXT_ICON}
+      <span class="tag gold">${esc(g.category_zh || CAT_LABELS[g.category] || g.category || "綜合")}</span>
+      ${g.is_new ? '<span class="tag new-tag">新</span>' : ""}
+      <span>${esc(g.source)}</span>
+      <span class="found-label">${foundLabel(g)}</span>
     </div>
   </article>`;
 }
@@ -50,6 +60,7 @@ function videoCard(v, rank) {
         ${v.views != null ? `<span>👁 ${fmtViews(v.views)}</span>` : ""}
         ${v.date ? `<span>📅 ${esc(v.date)}</span>` : ""}
       </div>
+      ${(v.labels || []).length ? `<div class="video-labels">${v.labels.map((l) => `<span class="tag gold">${esc(l)}</span>`).join("")}</div>` : ""}
     </div>
   </article>`;
 }
@@ -60,37 +71,120 @@ document.addEventListener("error", (e) => {
 }, true);
 
 /* ---------- renders ---------- */
-function renderGuides() {
-  const list = state.data[`guides_${state.guidesLang}`] || [];
+function guidesPool() {
+  // 線上/本機 site.json 都有 guides_all；舊資料 fallback 三語合併
+  if (Array.isArray(state.data.guides_all)) return state.data.guides_all;
+  return ["zh", "en", "ja"].flatMap((lang) =>
+    (state.data[`guides_${lang}`] || []).map((g) => ({ ...g, lang: g.lang || lang })));
+}
+
+function filterGuides() {
+  const kw = state.guideKeyword.trim().toLowerCase();
+  const words = kw ? kw.split(/\s+/) : [];
+  let list = guidesPool().filter((g) => g.lang === state.guidesLang);
+  if (state.guideCategory !== "all") list = list.filter((g) => g.category === state.guideCategory);
+  if (state.guideSource !== "all") list = list.filter((g) => g.source === state.guideSource);
+  if (words.length) {
+    list = list.filter((g) => {
+      const hay = `${g.title || ""} ${g.snippet || ""}`.toLowerCase();
+      return words.every((w) => hay.includes(w));
+    });
+  }
+  list = [...list];
+  if (state.guideSort === "title") list.sort((a, b) => String(a.title || "").localeCompare(String(b.title || "")));
+  else list.sort((a, b) => String(b.found_date || "").localeCompare(String(a.found_date || "")));
+  return list;
+}
+
+function renderGuideSources() {
+  const sel = $("#guideSource");
+  if (!sel) return;
   const counts = {};
-  for (const g of list) counts[g.category] = (counts[g.category] || 0) + 1;
+  for (const g of guidesPool()) {
+    if (g.lang === state.guidesLang && g.source) counts[g.source] = (counts[g.source] || 0) + 1;
+  }
+  const top = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 12);
+  if (state.guideSource !== "all" && !counts[state.guideSource]) state.guideSource = "all";
+  sel.innerHTML = `<option value="all">全部來源</option>` +
+    top.map(([src, n]) => `<option value="${esc(src)}"${state.guideSource === src ? " selected" : ""}>${esc(src)} (${n})</option>`).join("");
+}
+
+function renderGuides() {
+  const pool = guidesPool().filter((g) => g.lang === state.guidesLang);
+  const counts = {};
+  for (const g of pool) counts[g.category] = (counts[g.category] || 0) + 1;
   const cats = ["all", ...Object.keys(CAT_LABELS)];
 
   $("#guideChips").innerHTML = cats
     .filter((c) => c === "all" || counts[c])
-    .map((c) => `<button class="chip ${state.guideCategory === c ? "active" : ""}" data-cat="${c}">${c === "all" ? "全部" : CAT_LABELS[c]} (${c === "all" ? list.length : counts[c]})</button>`)
+    .map((c) => `<button class="chip ${state.guideCategory === c ? "active" : ""}" data-cat="${c}">${c === "all" ? "全部" : CAT_LABELS[c]} (${c === "all" ? pool.length : counts[c]})</button>`)
     .join("");
 
-  const groups = {};
-  for (const g of list) {
-    if (state.guideCategory !== "all" && g.category !== state.guideCategory) continue;
-    (groups[g.category] = groups[g.category] || []).push(g);
-  }
-  const order = Object.keys(CAT_LABELS).filter((c) => groups[c]);
-  $("#guideSections").innerHTML = order.length === 0
-    ? '<p class="empty-msg">此分類尚無攻略，等待下次每日掃描。</p>'
-    : order.map((cat) => `
-      <div class="guide-section">
-        <h3>${CAT_LABELS[cat]} <span class="count">${groups[cat].length} 篇</span></h3>
-        <div class="card-grid">${groups[cat].map(guideCard).join("")}</div>
-      </div>`).join("");
+  renderGuideSources();
+  const list = filterGuides();
+  const countEl = $("#guideCount");
+  if (countEl) countEl.textContent = `顯示 ${list.length} / ${pool.length} 篇`;
+  $("#guideSections").innerHTML = list.length === 0
+    ? '<p class="empty-msg">沒有符合條件的攻略，換個關鍵字或分類試試。</p>'
+    : `<div class="card-grid">${list.map(guideCard).join("")}</div>`;
+}
+
+/* ---------- 攻略詳情抽屜 ---------- */
+function relatedVideos(g) {
+  // 以標題關鍵詞（去標點後取長詞）比對三語影片標題，最多 3 支
+  const words = String(g.title || "").toLowerCase()
+    .split(/[^\p{L}\p{N}]+/u).filter((w) => w.length >= 3).slice(0, 6);
+  if (!words.length) return [];
+  const pool = ["hot", "new"].flatMap((kind) =>
+    ["zh", "en", "ja"].flatMap((lang) => state.data[`videos_${kind}_${lang}`] || []));
+  const seen = new Set();
+  return pool.filter((v) => {
+    if (!v.video_id || seen.has(v.video_id)) return false;
+    const hit = words.some((w) => String(v.title || "").toLowerCase().includes(w));
+    if (hit) seen.add(v.video_id);
+    return hit;
+  }).slice(0, 3);
+}
+
+function openGuideDrawer(g) {
+  const rows = [
+    ["分類", g.category_zh || CAT_LABELS[g.category] || g.category],
+    ["來源", g.source],
+    ["語言", LANG_LABELS[g.lang] || g.lang],
+    ["新增日", g.found_date ? `${g.found_date}${foundLabel(g) ? `（${foundLabel(g)}）` : ""}` : ""],
+  ].filter(([, v]) => v);
+  const rel = relatedVideos(g);
+  $("#drawerBody").innerHTML = `
+    <h3 class="drawer-title" id="drawerTitle">${esc(g.title)}</h3>
+    ${g.snippet ? `<p class="drawer-snippet">${esc(g.snippet)}</p>` : ""}
+    <dl class="drawer-rows">
+      ${rows.map(([k, v]) => `<div class="drawer-row"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}
+    </dl>
+    ${rel.length ? `<h4 class="drawer-subtitle">相關影片</h4>
+      <ul class="drawer-videos">${rel.map((v) => `<li><a href="${esc(v.url)}" target="_blank" rel="noopener noreferrer">${esc(v.title)}</a>${(v.labels || []).length ? ` ${v.labels.map((l) => `<span class="tag gold">${esc(l)}</span>`).join(" ")}` : ""}</li>`).join("")}</ul>` : ""}
+    <a class="drawer-link" href="${esc(g.url)}" target="_blank" rel="noopener noreferrer">去原站看完整攻略 ${EXT_ICON}</a>`;
+  $("#guideDrawer").classList.remove("hidden");
+  $("#guideDrawerBackdrop").classList.remove("hidden");
+  document.body.classList.add("drawer-open");
+  $("#drawerClose").focus();
+}
+
+function closeGuideDrawer() {
+  $("#guideDrawer").classList.add("hidden");
+  $("#guideDrawerBackdrop").classList.add("hidden");
+  document.body.classList.remove("drawer-open");
+}
+
+const QUALITY_LABELS = ["教學", "無傷", "Boss教學"];
+function qualityFilter(list, on) {
+  return on ? list.filter((v) => (v.labels || []).some((l) => QUALITY_LABELS.includes(l))) : list;
 }
 
 function renderVideos() {
-  const hot = state.data[`videos_hot_${state.hotLang}`] || [];
-  const fresh = state.data[`videos_new_${state.newLang}`] || [];
-  $("#hotGrid").innerHTML = hot.length ? hot.map((v, i) => videoCard(v, i + 1)).join("") : '<p class="empty-msg">尚無資料。</p>';
-  $("#newGrid").innerHTML = fresh.length ? fresh.map((v) => videoCard(v)).join("") : '<p class="empty-msg">尚無資料。</p>';
+  const hot = qualityFilter(state.data[`videos_hot_${state.hotLang}`] || [], state.hotQualityOnly);
+  const fresh = qualityFilter(state.data[`videos_new_${state.newLang}`] || [], state.newQualityOnly);
+  $("#hotGrid").innerHTML = hot.length ? hot.map((v, i) => videoCard(v, i + 1)).join("") : '<p class="empty-msg">沒有符合條件的影片。</p>';
+  $("#newGrid").innerHTML = fresh.length ? fresh.map((v) => videoCard(v)).join("") : '<p class="empty-msg">沒有符合條件的影片。</p>';
 }
 
 function renderBahamut() {
@@ -242,8 +336,8 @@ function localSearch(raw) {
     return words.every((w) => hay.includes(w));
   };
   const byDate = (a, b) => String(b.found_date || "").localeCompare(String(a.found_date || ""));
-  const guides = [...(state.data.guides_zh || []), ...(state.data.guides_en || []), ...(state.data.guides_ja || [])]
-    .filter((g) => m(g, ["title", "snippet", "source", "category", "found_date"])).sort(byDate).slice(0, 60);
+  const guides = guidesPool()
+    .filter((g) => m(g, ["title", "snippet", "source", "category", "category_zh", "found_date"])).sort(byDate).slice(0, 60);
   const hot = [...(state.data.videos_hot_zh || []), ...(state.data.videos_hot_en || []), ...(state.data.videos_hot_ja || [])]
     .filter((v) => m(v, ["title", "channel", "lang"])).slice(0, 20);
   const fresh = [...(state.data.videos_new_zh || []), ...(state.data.videos_new_en || []), ...(state.data.videos_new_ja || [])]
@@ -328,6 +422,36 @@ document.addEventListener("DOMContentLoaded", async () => {
       renderGuides(); renderVideos(); renderTweets();
     }
   });
+
+  $("#guideKeyword").addEventListener("input", (e) => { state.guideKeyword = e.target.value; renderGuides(); });
+  $("#guideSource").addEventListener("change", (e) => { state.guideSource = e.target.value; renderGuides(); });
+  $("#guideSort").addEventListener("change", (e) => { state.guideSort = e.target.value; renderGuides(); });
+  $("#hotQualityOnly").addEventListener("change", (e) => { state.hotQualityOnly = e.target.checked; renderVideos(); });
+  $("#newQualityOnly").addEventListener("change", (e) => { state.newQualityOnly = e.target.checked; renderVideos(); });
+
+  document.addEventListener("click", (e) => {
+    const card = e.target.closest(".guide-card[data-guide-id]");
+    if (card) {
+      const g = guidesPool().find((x) => x.id === card.dataset.guideId);
+      if (g) openGuideDrawer(g);
+    }
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeGuideDrawer();
+    if ((e.key === "Enter" || e.key === " ") && e.target.classList?.contains("guide-card")) {
+      e.preventDefault();
+      const g = guidesPool().find((x) => x.id === e.target.dataset.guideId);
+      if (g) openGuideDrawer(g);
+    }
+  });
+  $("#drawerClose").addEventListener("click", closeGuideDrawer);
+  $("#guideDrawerBackdrop").addEventListener("click", closeGuideDrawer);
+
+  const heroVideo = document.getElementById("heroVideo");
+  if (heroVideo && matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    heroVideo.removeAttribute("autoplay");
+    heroVideo.pause();
+  }
 
   $("#searchForm").addEventListener("submit", (e) => { e.preventDefault(); doSearch($("#searchInput").value); });
   $("#clearSearch").addEventListener("click", () => { $("#searchInput").value = ""; switchView(state.activeTab); });

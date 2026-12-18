@@ -4,6 +4,8 @@ from pathlib import Path
 
 from flask import Flask, jsonify, render_template, request, send_from_directory
 
+from build_site import enrich
+
 BASE = Path(__file__).resolve().parent
 DATA = BASE / "data"
 
@@ -37,7 +39,7 @@ def index():
 @app.get("/api/data")
 def api_data():
     out = {s: load(s) for s in SECTIONS}
-    return jsonify(out)
+    return jsonify(enrich(out))
 
 
 def match(item, q):
@@ -50,7 +52,8 @@ def api_search():
     q = (request.args.get("q") or "").strip().lower()
     if not q:
         return jsonify({"query": "", "guides": [], "hot": [], "new": [], "bahamut": [], "tweets": [], "total": 0})
-    guides = [g for s in ("guides_zh", "guides_en", "guides_ja") for g in load(s) if match(g, q)]
+    guides = [g for g in enrich({s: load(s) for s in SECTIONS})["guides_all"]
+              if match(g, q) or q in (g.get("category_zh") or "")]
     hot = [v for s in ("videos_hot_zh", "videos_hot_en", "videos_hot_ja") for v in load(s) if match(v, q)]
     new = [v for s in ("videos_new_zh", "videos_new_en", "videos_new_ja") for v in load(s) if match(v, q)]
     baha = [b for b in load("bahamut") if match(b, q)]
