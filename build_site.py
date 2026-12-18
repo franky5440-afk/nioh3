@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Build static Pages artifact: merge JSON data + convert story MD → HTML JSON."""
+import html
 import json
 import re
 import shutil
@@ -255,6 +256,83 @@ def enrich(merged, today=None):
     return merged
 
 
+# ---------- SEO 基礎包（2026-12-18） ----------
+# head meta/OG/JSON-LD 在 templates/index.html；此處產出 robots.txt / sitemap.xml /
+# llms.txt，並把中文攻略前 50 筆預渲染進 site/index.html 的 <!--PRERENDER--> 佔位，
+# 讓搜尋引擎不跑 JS 也讀得到攻略標題與外連；JS 載入後 renderGuides() 照常覆蓋。
+# Flask 本機版直接 render template，佔位為空註解，不受影響。
+SITE_URL = "https://franky5440-afk.github.io/nioh3/"
+PRERENDER_LIMIT = 50
+PRERENDER_SNIPPET_CHARS = 80
+
+
+def prerender_guides_html(guides_all, limit=PRERENDER_LIMIT):
+    """中文攻略前 N 筆靜態 HTML：標題外連＋分類中文名＋摘要截斷，外部文字全 escape。"""
+    items = []
+    for g in guides_all or []:
+        if g.get("lang") != "zh":
+            continue
+        url = str(g.get("url") or "")
+        title = str(g.get("title") or "").strip()
+        if not title or not url.startswith(("https://", "http://")):
+            continue
+        category = str(g.get("category_zh") or CATEGORY_ZH.get(g.get("category"), "綜合"))
+        snippet = re.sub(r"\s+", " ", str(g.get("snippet") or "")).strip()
+        if len(snippet) > PRERENDER_SNIPPET_CHARS:
+            snippet = snippet[:PRERENDER_SNIPPET_CHARS].rstrip() + "…"
+        items.append(
+            "<li>"
+            f'<a href="{html.escape(url, quote=True)}" target="_blank" rel="noopener">'
+            f"{html.escape(title)}</a> "
+            f"<span>{html.escape(category)}</span>"
+            + (f"<p>{html.escape(snippet)}</p>" if snippet else "")
+            + "</li>"
+        )
+        if len(items) >= limit:
+            break
+    if not items:
+        return ""
+    return (
+        '<section class="prerender-guides" aria-label="中文攻略列表">'
+        "<h3>最新中文攻略</h3><ul>" + "".join(items) + "</ul></section>"
+    )
+
+
+def robots_txt():
+    return f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}sitemap.xml\n"
+
+
+def sitemap_xml(today=None):
+    lastmod = (today or date.today()).isoformat()
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        f"  <url><loc>{SITE_URL}</loc><lastmod>{lastmod}</lastmod></url>\n"
+        "</urlset>\n"
+    )
+
+
+def llms_txt():
+    return f"""# 仁王3 攻略武庫 | Nioh 3 Guide Hub
+
+> 仁王3（Nioh 3）攻略彙整站：彙整全網中文、英文、日文三語攻略與影片，每日自動更新。
+
+線上版：{SITE_URL}
+
+## 主要內容
+
+- 攻略庫（三語：中文 / English / 日本語）：依分類篩選——Boss 攻略、配裝 Build、武器流派、收集要素、白金成就（獎盃）、流程任務、新手入門、情報更新；可依關鍵字、來源與新增日期篩選排序，點開看摘要後跳原站閱讀
+- 攻略影片：YouTube 熱門攻略影片 TOP10 與最新發布影片，分中文、英文、日文區，標題自動標籤（Boss教學／無傷／收集／全流程／新手／配裝／教學）
+- 巴哈討論：巴哈姆特仁王哈啦區最新討論
+- X 推文：含「仁王3 / Nioh 3」的相關推文與官方 @nioh_game 動態，分三語區
+- 劇情小說：原創章回小說體長稿改寫（非官方劇本，含劇透警告），含本篇與 DLC01
+
+## 更新方式
+
+每日自動更新：GitHub Actions 每日 UTC 00:00（台北 08:00）執行爬蟲彙整新攻略、影片、討論與推文，重新建置靜態站並發布 GitHub Pages。攻略庫為累積式（URL 去重併入），影片與巴哈區為每日快照。
+"""
+
+
 def main():
     merged = {}
     for name in SECTIONS:
@@ -275,7 +353,14 @@ def main():
     (DATA / "story.json").write_text(story_payload, encoding="utf-8")
     (SITE / "data" / "story.json").write_text(story_payload, encoding="utf-8")
 
-    shutil.copy(BASE / "templates" / "index.html", SITE / "index.html")
+    template = (BASE / "templates" / "index.html").read_text(encoding="utf-8")
+    index_html = template.replace(
+        "<!--PRERENDER-->", prerender_guides_html(merged.get("guides_all")), 1
+    )
+    (SITE / "index.html").write_text(index_html, encoding="utf-8")
+    (SITE / "robots.txt").write_text(robots_txt(), encoding="utf-8")
+    (SITE / "sitemap.xml").write_text(sitemap_xml(), encoding="utf-8")
+    (SITE / "llms.txt").write_text(llms_txt(), encoding="utf-8")
     shutil.copytree(BASE / "static", SITE / "static")
     vol_summary = ", ".join(
         f"{v['id']}={v['chapter_count']}" for v in story.get("volumes", [])

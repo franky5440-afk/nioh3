@@ -113,3 +113,15 @@ git add data/ && git -c core.editor=true rebase --continue && git push
   外連只在抽屜底部；影片標籤詞彙是 Boss教學/無傷/收集/全流程/新手/配裝/教學
 - hero 預留影片介面 `static/hero.mp4` + `static/hero-poster.webp`（poster 暫用 hero-samurai.webp），
   保留 HTML 排版字與亮色象牙白；桌機 100svh、手機 72svh，reduced-motion 不自動播
+
+## SEO 基礎包（2026-12-18）
+
+- head meta description / robots / canonical / OG / Twitter card / JSON-LD `WebSite`
+  在 `templates/index.html`，canonical 與 og:url 固定
+  `https://franky5440-afk.github.io/nioh3/`（改網域時連 build_site.py `SITE_URL` 一起改）
+- `build_site.py` 產出 `site/robots.txt`、`site/sitemap.xml`（首頁＋build 日期 lastmod）、
+  `site/llms.txt`，隨 Pages artifact（`site/`）部署，不 commit
+- 預渲染：build 時把 `guides_all` 中文前 50 筆（標題外連＋分類中文名＋摘要截 80 字，
+  外部文字全 HTML escape、只收 http/https 外連）注入 template 的 `<!--PRERENDER-->`
+  佔位（`#guideSections` 內），JS `renderGuides()` 載入後覆蓋；Flask 本機版佔位為空註解。
+  改攻略列表容器 id 或渲染邏輯時，佔位必須留在 JS 會覆寫的容器內

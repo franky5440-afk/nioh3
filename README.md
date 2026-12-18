@@ -46,6 +46,14 @@ python3 -m venv venv
 
 語言分區判定：標題或摘要含假名、或網域為 .jp → 日文區；含中日韓字元 → 中文區；其餘 → 英文區。三區各自獨立累積，不會互相混雜。
 
+## SEO
+
+線上版（GitHub Pages）有 SEO 基礎包，讓搜尋引擎不跑 JS 也讀得到內容：
+
+- `templates/index.html` head：meta description、robots `index,follow`、canonical（https://franky5440-afk.github.io/nioh3/）、Open Graph、Twitter card、JSON-LD `WebSite`
+- `build_site.py` 建置時產出 `site/robots.txt`、`site/sitemap.xml`（首頁 URL，lastmod 為 build 日期）、`site/llms.txt`（給 AI 助理看的站點簡介）
+- 預渲染：build 時把中文攻略前 50 筆（標題外連＋分類＋摘要）寫進 `site/index.html` 的 `<!--PRERENDER-->` 佔位，JS 載入後照常重渲染覆蓋；Flask 本機版佔位為空，不受影響
+
 ## 專案結構
 
 ```
