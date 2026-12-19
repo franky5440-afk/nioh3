@@ -1,7 +1,7 @@
 /* ---------- 全站中英介面（2026-12-19，照 poe2/diablo4 模式） ---------- */
 const I18N = {
   zh: {
-    ctaGuides: "攻略庫", ctaHot: "熱門影片", ctaNew: "最新影片", ctaBahamut: "巴哈討論", ctaTweets: "X 推文", ctaFaq: "攻略錦集", ctaStory: "劇情小說",
+    heroChip: "每日 08:00 自動更新", heroTitle1: "仁王 三", heroTitle2: "攻略武庫", heroTitle3: "— 全網彙整", heroLede: "攻略・影片・討論・推文，每日自動彙整成一處。<br>中文 / English / 日本語 三區並行，不必再開十個分頁。", heroCue: "探索武庫", ctaGuides: "攻略庫", ctaHot: "熱門影片", ctaNew: "最新影片", ctaBahamut: "巴哈討論", ctaTweets: "X 推文", ctaFaq: "攻略錦集", ctaStory: "劇情小說",
     tabGuides: "攻略庫", tabHot: "熱門影片 TOP10", tabNew: "最新影片", tabBahamut: "巴哈討論區", tabTweets: "X 推文", tabFaq: "攻略錦集", tabStory: "劇情小說",
     searchPlaceholder: "搜尋攻略、影片、討論、推文…", searchBtn: "搜尋", clearSearch: "✕ 清除搜尋",
     guidesTitle: "全網攻略庫", hotTitle: "熱門攻略影片 TOP 10", newTitle: "最新發布攻略影片",
@@ -27,9 +27,13 @@ const I18N = {
     catWalkthrough: "流程任務", catCollect: "收集要素", catTrophy: "白金成就", catNews: "情報更新", catGeneral: "綜合",
     faqCatBeginner: "新手入門", faqCatBuild: "配裝流派", faqCatBoss: "Boss打法", faqCatCollect: "收集要素", faqCatSystem: "系統機制", faqCatWeapon: "武器技能",
     labelBoss: "Boss教學", labelNoDamage: "無傷", labelCollect: "收集", labelWalkthrough: "全流程", labelBeginner: "新手", labelBuild: "配裝", labelGuide: "教學",
+    storyToc: "章回目錄", storyTocDlc: "DLC01 章回目錄（請先讀導讀）", storyBack: "↑ 回目錄",
+    storyMeta: (vol, n, total) => `${vol}｜${n} 章（全站 ${total} 章）`, storyChapters: (n) => `${n} 章`,
+    storyEmpty: "尚無劇情小說內容，請稍後再試或等待下次建置。", storyNotBuilt: "尚未建置",
+    storyLoadFail: "劇情小說載入失敗，請重新整理頁面後再試。", storyLoadFailMeta: "載入失敗",
   },
   en: {
-    ctaGuides: "Guides", ctaHot: "Top Videos", ctaNew: "Latest", ctaBahamut: "Bahamut", ctaTweets: "X Posts", ctaFaq: "Guide Q&A", ctaStory: "Story",
+    heroChip: "Auto-updated daily at 08:00", heroTitle1: "NIOH 3", heroTitle2: "GUIDE HUB", heroTitle3: "— ALL IN ONE", heroLede: "Guides, videos, forum threads and posts, gathered in one place every day.<br>Chinese / English / Japanese sections side by side — no more ten open tabs.", heroCue: "Explore", ctaGuides: "Guides", ctaHot: "Top Videos", ctaNew: "Latest", ctaBahamut: "Bahamut", ctaTweets: "X Posts", ctaFaq: "Guide Q&A", ctaStory: "Story",
     tabGuides: "Guides", tabHot: "Top Videos", tabNew: "Latest Videos", tabBahamut: "Bahamut Forum", tabTweets: "X Posts", tabFaq: "Guide Q&A", tabStory: "Story Novel",
     searchPlaceholder: "Search guides, videos, threads, posts…", searchBtn: "Search", clearSearch: "✕ Clear search",
     guidesTitle: "Guide Library", hotTitle: "Top 10 Guide Videos", newTitle: "Latest Guide Videos",
@@ -55,6 +59,10 @@ const I18N = {
     catWalkthrough: "Walkthrough", catCollect: "Collectibles", catTrophy: "Trophies", catNews: "News", catGeneral: "General",
     faqCatBeginner: "Beginner", faqCatBuild: "Builds", faqCatBoss: "Boss Fights", faqCatCollect: "Collectibles", faqCatSystem: "Systems", faqCatWeapon: "Weapons & Skills",
     labelBoss: "Boss Guide", labelNoDamage: "No Damage", labelCollect: "Collectibles", labelWalkthrough: "Walkthrough", labelBeginner: "Beginner", labelBuild: "Build", labelGuide: "Guide",
+    storyToc: "Contents", storyTocDlc: "DLC01 Contents (read the guide first)", storyBack: "↑ Back to contents",
+    storyMeta: (vol, n, total) => `${vol} | ${n} chapters (${total} total)`, storyChapters: (n) => `${n} chapters`,
+    storyEmpty: "No story content yet. Please try again later.", storyNotBuilt: "Not built yet",
+    storyLoadFail: "Failed to load the story. Please refresh and try again.", storyLoadFailMeta: "Load failed",
   },
 };
 function t(key, ...args) {
@@ -287,6 +295,10 @@ function renderTweets() {
 }
 
 
+const STORY_SPOILER_EN = {
+  main: "This full-length chapter novel contains the main story's ending (including the dual endings of Chapter 13) and key twists. Do not read if you have not finished the game or wish to avoid spoilers. Continuing means you accept spoilers. An original narrative retelling, not an official script.",
+  dlc01: "This volume is the DLC \u201cThe Keian Hell Scroll\u201d epilogue (after Iemitsu's accession \u2192 1651). It covers where things go after the main ending and key characters; it follows either Ending A (Sever) or B (Spare). Do not read if you have not finished the main story or DLC, or wish to avoid spoilers. An original narrative retelling, not an official script.",
+};
 const STORY_SPOILER = {
   main: "本章回小說體長稿含主線結局（含第十三回雙結局）與關鍵反轉。未通關或不欲知曉劇情者請勿閱讀。繼續瀏覽即視為接受劇透。原創敘事改寫，非官方劇本。",
   dlc01: "本卷為 DLC「慶安地獄變」後日譚（家光就任後→1651）。含本篇終局之後走向與關鍵人物；A斬／B赦皆可接。未通關本篇或 DLC、或不欲劇透者請勿閱讀。原創敘事改寫，非官方劇本。",
@@ -318,47 +330,54 @@ function renderStoryVolume(volumeId) {
   const vol = volumes.find((v) => v.id === volumeId) || volumes[0];
   storyState.volumeId = vol.id;
   const chapters = vol.chapters || [];
+  const en = state.lang === "en";
+  const volTitle = (v) => (en && (v.short_title_en || v.title_en)) || v.short_title || v.title;
+  const chTitle = (c) => (en && c.title_en) || c.title_zh || c.title;
+  const chHtml = (c) => (en && c.html_en) || c.html_zh || c.html;
 
   if (bar) {
     bar.innerHTML = volumes.map((v) =>
-      `<button type="button" class="story-volume-btn${v.id === vol.id ? " active" : ""}" data-volume="${esc(v.id)}" role="tab" aria-selected="${v.id === vol.id ? "true" : "false"}">${esc(v.short_title || v.title)}</button>`
+      `<button type="button" class="story-volume-btn${v.id === vol.id ? " active" : ""}" data-volume="${esc(v.id)}" role="tab" aria-selected="${v.id === vol.id ? "true" : "false"}">${esc(volTitle(v))}</button>`
     ).join("");
   }
   if (blurb) {
-    if (vol.blurb) {
+    const blurbText = (en && vol.blurb_en) || vol.blurb;
+    if (blurbText) {
       blurb.hidden = false;
-      blurb.textContent = vol.blurb;
+      blurb.textContent = blurbText;
     } else {
       blurb.hidden = true;
       blurb.textContent = "";
     }
   }
   if (spoilerText) {
-    spoilerText.textContent = STORY_SPOILER[vol.id] || STORY_SPOILER.main;
+    spoilerText.textContent = en
+      ? (STORY_SPOILER_EN[vol.id] || STORY_SPOILER_EN.main)
+      : (STORY_SPOILER[vol.id] || STORY_SPOILER.main);
   }
 
   if (!chapters.length) {
     toc.innerHTML = "";
-    body.innerHTML = '<p class="empty-msg">尚無劇情小說內容，請稍後再試或等待下次建置。</p>';
-    if (meta) meta.textContent = "尚未建置";
+    body.innerHTML = `<p class="empty-msg">${esc(t("storyEmpty"))}</p>`;
+    if (meta) meta.textContent = t("storyNotBuilt");
     return;
   }
 
   const totalCh = volumes.reduce((n, v) => n + (v.chapter_count || (v.chapters || []).length), 0);
   if (meta) {
     meta.textContent = volumes.length > 1
-      ? `${vol.short_title || vol.title}｜${chapters.length} 章（全站 ${totalCh} 章）`
-      : `${story.chapter_count || chapters.length} 章`;
+      ? t("storyMeta", volTitle(vol), chapters.length, totalCh)
+      : t("storyChapters", story.chapter_count || chapters.length);
   }
 
-  const tocLabel = vol.id === "dlc01" ? "DLC01 章回目錄（請先讀導讀）" : "章回目錄";
-  toc.innerHTML = `<h3 class="story-toc-title">${tocLabel}</h3><ol class="story-toc-list">${
-    chapters.map((c) => `<li><a href="#${esc(c.id)}">${esc(c.title)}</a></li>`).join("")
+  const tocLabel = vol.id === "dlc01" ? t("storyTocDlc") : t("storyToc");
+  toc.innerHTML = `<h3 class="story-toc-title">${esc(tocLabel)}</h3><ol class="story-toc-list">${
+    chapters.map((c) => `<li><a href="#${esc(c.id)}">${esc(chTitle(c))}</a></li>`).join("")
   }</ol>`;
   body.innerHTML = chapters.map((c) =>
     `<section class="story-chapter" id="${esc(c.id)}">
-      <div class="story-chapter-inner">${c.html}</div>
-      <a class="story-back-toc" href="#storyToc">↑ 回目錄</a>
+      <div class="story-chapter-inner">${chHtml(c)}</div>
+      <a class="story-back-toc" href="#storyToc">${esc(t("storyBack"))}</a>
     </section>`
   ).join("");
 }
@@ -375,8 +394,8 @@ async function loadStory() {
     renderStoryVolume(storyState.volumeId || "main");
   } catch (err) {
     if (toc) toc.innerHTML = "";
-    body.innerHTML = '<p class="empty-msg">劇情小說載入失敗，請重新整理頁面後再試。</p>';
-    if (meta) meta.textContent = "載入失敗";
+    body.innerHTML = `<p class="empty-msg">${esc(t("storyLoadFail"))}</p>`;
+    if (meta) meta.textContent = t("storyLoadFailMeta");
     console.warn("story load failed", err);
   }
 }
@@ -506,6 +525,7 @@ function applyStaticI18n() {
 function renderAll() {
   if (!state.data) return;
   renderGuides(); renderVideos(); renderBahamut(); renderTweets(); renderFaq(); renderMeta();
+  if (storyState.data) renderStoryVolume(storyState.volumeId || "main");
 }
 function setLang(lang) {
   state.lang = lang === "en" ? "en" : "zh";

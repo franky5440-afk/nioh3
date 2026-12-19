@@ -81,7 +81,7 @@ def _plain_h2_title(h2_html: str) -> str:
     return re.sub(r"<[^>]+>", "", inner).strip()
 
 
-def wrap_ending_sections(html: str) -> str:
+def wrap_ending_sections(html: str, lang: str = "zh") -> str:
     """Wrap A｜/B｜/共通 h2 blocks so dual endings stay visually distinct."""
     parts = re.split(r"(<h2>.*?</h2>)", html, flags=re.I | re.S)
     out = []
@@ -92,12 +92,15 @@ def wrap_ending_sections(html: str) -> str:
             title = _plain_h2_title(part)
             body = parts[i + 1] if i + 1 < len(parts) else ""
             cls = badge = None
-            if title.startswith("A｜") or title.startswith("A|"):
-                cls, badge = "story-ending story-ending-a", "結局 A｜處刑"
-            elif title.startswith("B｜") or title.startswith("B|"):
-                cls, badge = "story-ending story-ending-b", "結局 B｜影武者"
-            elif title.startswith("共通"):
-                cls, badge = "story-ending story-ending-common", "共通收束"
+            if re.match(r"A\s*[|｜]", title):
+                cls = "story-ending story-ending-a"
+                badge = "Ending A | Execution" if lang == "en" else "結局 A｜處刑"
+            elif re.match(r"B\s*[|｜]", title):
+                cls = "story-ending story-ending-b"
+                badge = "Ending B | The Kagemusha" if lang == "en" else "結局 B｜影武者"
+            elif title.startswith("共通") or title.lower().startswith("common"):
+                cls = "story-ending story-ending-common"
+                badge = "Common Resolution" if lang == "en" else "共通收束"
             if cls:
                 out.append(
                     f'<div class="{cls}">'
@@ -115,6 +118,8 @@ def wrap_ending_sections(html: str) -> str:
 
 
 def _load_chapters(src: Path, filenames: list[str], wrap_13: bool = False) -> list[dict]:
+    """中文章節 + content/story/en/ 對應英文檔合併（缺英文時欄位為空，前端 fallback 中文）。"""
+    en_src = STORY_SRC / "en" / src.relative_to(STORY_SRC)
     chapters = []
     for fname in filenames:
         path = src / fname
@@ -126,11 +131,24 @@ def _load_chapters(src: Path, filenames: list[str], wrap_13: bool = False) -> li
         html = MD.convert(raw)
         if wrap_13 and fname.startswith("13_"):
             html = wrap_ending_sections(html)
+        title_en = html_en = ""
+        en_path = en_src / fname
+        if en_path.exists():
+            raw_en = en_path.read_text(encoding="utf-8")
+            title_en = chapter_title(raw_en, "")
+            MD.reset()
+            html_en = MD.convert(raw_en)
+            if wrap_13 and fname.startswith("13_"):
+                html_en = wrap_ending_sections(html_en, lang="en")
         chapters.append({
             "id": chapter_id(fname),
             "file": fname,
             "title": title,
             "html": html,
+            "title_zh": title,
+            "html_zh": html,
+            "title_en": title_en,
+            "html_en": html_en,
         })
     return chapters
 
@@ -163,7 +181,10 @@ def build_story() -> dict:
             "id": "main",
             "title": "本篇",
             "short_title": "本篇",
+            "title_en": "Main Story",
+            "short_title_en": "Main Story",
             "blurb": "元和八年繼任日 → 天守決戰與斬／赦雙結局",
+            "blurb_en": "Succession Day in Genna 8 → the keep-top duel and the dual endings of Sever / Spare",
             "chapters": main_chapters,
             "chapter_count": len(main_chapters),
         },
@@ -171,7 +192,10 @@ def build_story() -> dict:
             "id": "dlc01",
             "title": "DLC01 慶安地獄變",
             "short_title": "DLC01 慶安地獄變",
+            "title_en": "DLC01: The Keian Hell Scroll",
+            "short_title_en": "DLC01: Keian Hell Scroll",
             "blurb": "家光就任後 → 1651 慶安；A斬／B赦皆可接；請先讀導讀",
+            "blurb_en": "After Iemitsu's accession → Keian, 1651; follows either Ending A or B; read the guide first",
             "chapters": dlc01_chapters,
             "chapter_count": len(dlc01_chapters),
         },
@@ -234,7 +258,8 @@ def to_traditional(text):
     """簡體→繁體（台灣用語）；只用於產出 site.json，不回寫 data/。"""
     if not text or _S2TWP is None:
         return text
-    return _S2TWP.convert(str(text))
+    out = _S2TWP.convert(str(text))
+    return out.replace("游戲", "遊戲").replace("制作", "製作")
 
 
 def enrich(merged, today=None):
