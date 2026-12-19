@@ -22,7 +22,7 @@ SECTIONS = [
     "videos_new_zh", "videos_new_en", "videos_new_ja",
     "bahamut",
     "tweets_zh", "tweets_en", "tweets_ja",
-    "meta",
+    "faq", "meta",
 ]
 
 # Reader chapters (ordered). 目錄大綱 / 全稿 stay in content/story for maintenance only.
@@ -223,6 +223,20 @@ def _found_days_ago(raw, today):
         return None
 
 
+try:
+    from opencc import OpenCC
+    _S2TWP = OpenCC("s2twp")
+except Exception:  # 本機未裝 opencc 時不轉換（workflow 會依 requirements 安裝）
+    _S2TWP = None
+
+
+def to_traditional(text):
+    """簡體→繁體（台灣用語）；只用於產出 site.json，不回寫 data/。"""
+    if not text or _S2TWP is None:
+        return text
+    return _S2TWP.convert(str(text))
+
+
 def enrich(merged, today=None):
     """就地補上 guides_all / category_stats / 影片 labels，回傳 merged。"""
     today = today or date.today()
@@ -231,6 +245,9 @@ def enrich(merged, today=None):
         for g in merged.get(f"guides_{lang}") or []:
             item = dict(g)
             item["lang"] = item.get("lang") or lang
+            if item["lang"] == "zh":  # 中文攻略多為簡體來源，產出層轉繁體
+                item["title"] = to_traditional(item.get("title"))
+                item["snippet"] = to_traditional(item.get("snippet"))
             item["category_zh"] = CATEGORY_ZH.get(item.get("category"), item.get("category") or "綜合")
             days = _found_days_ago(item.get("found_date"), today)
             item["found_days_ago"] = days
@@ -325,6 +342,7 @@ def llms_txt():
 - 攻略影片：YouTube 熱門攻略影片 TOP10 與最新發布影片，分中文、英文、日文區，標題自動標籤（Boss教學／無傷／收集／全流程／新手／配裝／教學）
 - 巴哈討論：巴哈姆特仁王哈啦區最新討論
 - X 推文：含「仁王3 / Nioh 3」的相關推文與官方 @nioh_game 動態，分三語區
+- 攻略錦集：每日整理的熱門問答（中英雙版），依新手入門、配裝流派、Boss 打法、收集要素、系統機制、武器技能分類，附來源連結
 - 劇情小說：原創章回小說體長稿改寫（非官方劇本，含劇透警告），含本篇與 DLC01
 
 ## 更新方式
@@ -337,7 +355,7 @@ def main():
     merged = {}
     for name in SECTIONS:
         p = DATA / f"{name}.json"
-        merged[name] = json.loads(p.read_text(encoding="utf-8")) if p.exists() else ([] if name != "meta" else {})
+        merged[name] = json.loads(p.read_text(encoding="utf-8")) if p.exists() else ({} if name in ("meta", "faq") else [])
 
     enrich(merged)
     story = build_story()

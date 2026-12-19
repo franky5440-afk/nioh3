@@ -1,9 +1,80 @@
+/* ---------- 全站中英介面（2026-12-19，照 poe2/diablo4 模式） ---------- */
+const I18N = {
+  zh: {
+    ctaGuides: "攻略庫", ctaHot: "熱門影片", ctaNew: "最新影片", ctaBahamut: "巴哈討論", ctaTweets: "X 推文", ctaFaq: "攻略錦集", ctaStory: "劇情小說",
+    tabGuides: "攻略庫", tabHot: "熱門影片 TOP10", tabNew: "最新影片", tabBahamut: "巴哈討論區", tabTweets: "X 推文", tabFaq: "攻略錦集", tabStory: "劇情小說",
+    searchPlaceholder: "搜尋攻略、影片、討論、推文…", searchBtn: "搜尋", clearSearch: "✕ 清除搜尋",
+    guidesTitle: "全網攻略庫", hotTitle: "熱門攻略影片 TOP 10", newTitle: "最新發布攻略影片",
+    bahamutTitle: "巴哈姆特 仁王哈啦區 — 最新討論", tweetsTitle: "X（Twitter）仁王3 相關推文", storyTitle: "劇情小說｜仁王3",
+    guideKeyword: "關鍵字過濾（標題＋摘要）…", sortFound: "最近新增", sortTitle: "標題", qualityOnly: "只看教學／無傷",
+    footerNote: "資料每日自動更新",
+    catAll: "全部", allSources: "全部來源", showing: (a, b) => `顯示 ${a} / ${b} 篇`,
+    noGuides: "沒有符合條件的攻略，換個關鍵字或分類試試。", noVideos: "沒有符合條件的影片。", noData: "尚無資料。",
+    views: (n) => `${n} 觀看`, viewsK: (n) => `${n}K 觀看`, viewsWan: (n) => `${n} 萬觀看`,
+    addedOn: (d) => `${d} 新增`, addedToday: "今天新增", addedDays: (n) => `${n} 天前新增`,
+    viewGuide: (t) => `查看攻略摘要：${t}`, newTag: "新",
+    drawerCat: "分類", drawerSource: "來源", drawerLang: "語言", drawerFound: "新增日",
+    relatedVideos: "相關影片", readFull: "去原站看完整攻略",
+    replies: (n) => `回應 ${n}`, anonymous: "匿名", openOnX: "在 X 開啟",
+    lastUpdated: (t) => `最後更新：${t}`, notUpdated: "尚未更新", lastScan: (t) => `上次完整掃描：${t}`,
+    searchResults: (q, n) => `「${q}」搜尋結果：共 ${n} 筆`,
+    grpGuides: (n) => `文字 / 圖文攻略（${n}）`, grpHot: (n) => `熱門影片（${n}）`, grpNew: (n) => `最新影片（${n}）`,
+    grpBahamut: (n) => `巴哈討論（${n}）`, grpTweets: (n) => `X 推文（${n}）`,
+    noResult: (q) => `找不到符合「${q}」的內容。`,
+    faqTitle: "攻略錦集", faqKeyword: "關鍵字過濾…", faqAll: "全部", faqEmpty: "沒有符合條件的問答。",
+    faqMeta: (n, d) => `共 ${n} 題 · 最新 ${d}`, faqSource: "來源",
+    catBoss: "Boss 攻略", catBuild: "配裝 Build", catWeapon: "武器流派", catBeginner: "新手入門",
+    catWalkthrough: "流程任務", catCollect: "收集要素", catTrophy: "白金成就", catNews: "情報更新", catGeneral: "綜合",
+    faqCatBeginner: "新手入門", faqCatBuild: "配裝流派", faqCatBoss: "Boss打法", faqCatCollect: "收集要素", faqCatSystem: "系統機制", faqCatWeapon: "武器技能",
+    labelBoss: "Boss教學", labelNoDamage: "無傷", labelCollect: "收集", labelWalkthrough: "全流程", labelBeginner: "新手", labelBuild: "配裝", labelGuide: "教學",
+  },
+  en: {
+    ctaGuides: "Guides", ctaHot: "Top Videos", ctaNew: "Latest", ctaBahamut: "Bahamut", ctaTweets: "X Posts", ctaFaq: "Guide Q&A", ctaStory: "Story",
+    tabGuides: "Guides", tabHot: "Top Videos", tabNew: "Latest Videos", tabBahamut: "Bahamut Forum", tabTweets: "X Posts", tabFaq: "Guide Q&A", tabStory: "Story Novel",
+    searchPlaceholder: "Search guides, videos, threads, posts…", searchBtn: "Search", clearSearch: "✕ Clear search",
+    guidesTitle: "Guide Library", hotTitle: "Top 10 Guide Videos", newTitle: "Latest Guide Videos",
+    bahamutTitle: "Bahamut Nioh Board — Latest Threads", tweetsTitle: "X (Twitter) Nioh 3 Posts", storyTitle: "Story Novel | Nioh 3",
+    guideKeyword: "Filter by keyword (title + summary)…", sortFound: "Recently added", sortTitle: "Title", qualityOnly: "Guides / no-damage only",
+    footerNote: "Data updated daily",
+    catAll: "All", allSources: "All sources", showing: (a, b) => `Showing ${a} / ${b}`,
+    noGuides: "No guides match. Try another keyword or category.", noVideos: "No videos match.", noData: "No data yet.",
+    views: (n) => `${n} views`, viewsK: (n) => `${n}K views`, viewsWan: (n) => `${n}0K views`,
+    addedOn: (d) => `Added ${d}`, addedToday: "Added today", addedDays: (n) => `Added ${n}d ago`,
+    viewGuide: (t) => `View guide summary: ${t}`, newTag: "New",
+    drawerCat: "Category", drawerSource: "Source", drawerLang: "Language", drawerFound: "Added",
+    relatedVideos: "Related videos", readFull: "Read the full guide",
+    replies: (n) => `${n} replies`, anonymous: "Anonymous", openOnX: "Open on X",
+    lastUpdated: (t) => `Last updated: ${t}`, notUpdated: "Not updated yet", lastScan: (t) => `Last full scan: ${t}`,
+    searchResults: (q, n) => `Results for "${q}": ${n}`,
+    grpGuides: (n) => `Guides (${n})`, grpHot: (n) => `Top videos (${n})`, grpNew: (n) => `Latest videos (${n})`,
+    grpBahamut: (n) => `Bahamut threads (${n})`, grpTweets: (n) => `X posts (${n})`,
+    noResult: (q) => `Nothing found for "${q}".`,
+    faqTitle: "Guide Q&A", faqKeyword: "Filter by keyword…", faqAll: "All", faqEmpty: "No matching Q&A.",
+    faqMeta: (n, d) => `${n} questions · latest ${d}`, faqSource: "Source",
+    catBoss: "Boss Guides", catBuild: "Builds", catWeapon: "Weapons", catBeginner: "Beginner",
+    catWalkthrough: "Walkthrough", catCollect: "Collectibles", catTrophy: "Trophies", catNews: "News", catGeneral: "General",
+    faqCatBeginner: "Beginner", faqCatBuild: "Builds", faqCatBoss: "Boss Fights", faqCatCollect: "Collectibles", faqCatSystem: "Systems", faqCatWeapon: "Weapons & Skills",
+    labelBoss: "Boss Guide", labelNoDamage: "No Damage", labelCollect: "Collectibles", labelWalkthrough: "Walkthrough", labelBeginner: "Beginner", labelBuild: "Build", labelGuide: "Guide",
+  },
+};
+function t(key, ...args) {
+  const v = (I18N[state.lang] || I18N.zh)[key] ?? I18N.zh[key] ?? key;
+  return typeof v === "function" ? v(...args) : v;
+}
+const CAT_KEYS = { boss: "catBoss", build: "catBuild", weapon: "catWeapon", beginner: "catBeginner", walkthrough: "catWalkthrough", collect: "catCollect", trophy: "catTrophy", news: "catNews", general: "catGeneral" };
+const catLabel = (c) => t(CAT_KEYS[c] || "catGeneral");
+const LABEL_KEYS = { "Boss教學": "labelBoss", "無傷": "labelNoDamage", "收集": "labelCollect", "全流程": "labelWalkthrough", "新手": "labelBeginner", "配裝": "labelBuild", "教學": "labelGuide" };
+const labelText = (l) => (LABEL_KEYS[l] ? t(LABEL_KEYS[l]) : l);
+const FAQ_CATEGORIES = ["新手入門", "配裝流派", "Boss打法", "收集要素", "系統機制", "武器技能"];
+const FAQ_CAT_KEYS = { "新手入門": "faqCatBeginner", "配裝流派": "faqCatBuild", "Boss打法": "faqCatBoss", "收集要素": "faqCatCollect", "系統機制": "faqCatSystem", "武器技能": "faqCatWeapon" };
+const faqCatLabel = (c) => t(FAQ_CAT_KEYS[c] || "catGeneral");
+
 const CAT_LABELS = {
   boss: "Boss 攻略", build: "配裝 Build", weapon: "武器流派", beginner: "新手入門",
   walkthrough: "流程任務", collect: "收集要素", trophy: "白金成就", news: "情報更新", general: "綜合",
 };
 
-const state = { data: null, guidesLang: "zh", hotLang: "zh", newLang: "zh", tweetsLang: "zh", guideCategory: "all", guideKeyword: "", guideSource: "all", guideSort: "found", hotQualityOnly: false, newQualityOnly: false, activeTab: "guides" };
+const state = { lang: localStorage.getItem("nioh3-lang") === "en" ? "en" : "zh", faqCat: "", faqText: "", data: null, guidesLang: "zh", hotLang: "zh", newLang: "zh", tweetsLang: "zh", guideCategory: "all", guideKeyword: "", guideSource: "all", guideSort: "found", hotQualityOnly: false, newQualityOnly: false, activeTab: "guides" };
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => document.querySelectorAll(s);
 
@@ -16,9 +87,9 @@ function esc(s) {
 
 function fmtViews(n) {
   if (typeof n !== "number") return "";
-  if (n >= 10000) return (n / 10000).toFixed(1).replace(/\.0$/, "") + " 萬觀看";
-  if (n >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, "") + "K 觀看";
-  return n + " 觀看";
+  if (n >= 10000) return t("viewsWan", (n / 10000).toFixed(1).replace(/\.0$/, ""));
+  if (n >= 1000) return t("viewsK", (n / 1000).toFixed(1).replace(/\.0$/, ""));
+  return t("views", n);
 }
 
 const EXT_ICON = '<svg class="ext-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14L21 3"/></svg>';
@@ -26,18 +97,18 @@ const EXT_ICON = '<svg class="ext-icon" viewBox="0 0 24 24" fill="none" stroke="
 const LANG_LABELS = { zh: "中文", en: "English", ja: "日本語" };
 
 function foundLabel(g) {
-  if (typeof g.found_days_ago !== "number") return g.found_date ? `${esc(g.found_date)} 新增` : "";
-  if (g.found_days_ago === 0) return "今天新增";
-  return `${g.found_days_ago} 天前新增`;
+  if (typeof g.found_days_ago !== "number") return g.found_date ? esc(t("addedOn", g.found_date)) : "";
+  if (g.found_days_ago === 0) return t("addedToday");
+  return t("addedDays", g.found_days_ago);
 }
 
 function guideCard(g) {
-  return `<article class="guide-card" data-guide-id="${esc(g.id)}" tabindex="0" role="button" aria-label="查看攻略摘要：${esc(g.title)}">
+  return `<article class="guide-card" data-guide-id="${esc(g.id)}" tabindex="0" role="button" aria-label="${esc(t("viewGuide", g.title))}">
     <h4>${esc(g.title)}</h4>
     <p class="snippet">${esc(g.snippet)}</p>
     <div class="card-foot">
-      <span class="tag gold">${esc(g.category_zh || CAT_LABELS[g.category] || g.category || "綜合")}</span>
-      ${g.is_new ? '<span class="tag new-tag">新</span>' : ""}
+      <span class="tag gold">${esc(catLabel(g.category))}</span>
+      ${g.is_new ? `<span class="tag new-tag">${esc(t("newTag"))}</span>` : ""}
       <span>${esc(g.source)}</span>
       <span class="found-label">${foundLabel(g)}</span>
     </div>
@@ -60,7 +131,7 @@ function videoCard(v, rank) {
         ${v.views != null ? `<span>👁 ${fmtViews(v.views)}</span>` : ""}
         ${v.date ? `<span>📅 ${esc(v.date)}</span>` : ""}
       </div>
-      ${(v.labels || []).length ? `<div class="video-labels">${v.labels.map((l) => `<span class="tag gold">${esc(l)}</span>`).join("")}</div>` : ""}
+      ${(v.labels || []).length ? `<div class="video-labels">${v.labels.map((l) => `<span class="tag gold">${esc(labelText(l))}</span>`).join("")}</div>` : ""}
     </div>
   </article>`;
 }
@@ -105,7 +176,7 @@ function renderGuideSources() {
   }
   const top = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 12);
   if (state.guideSource !== "all" && !counts[state.guideSource]) state.guideSource = "all";
-  sel.innerHTML = `<option value="all">全部來源</option>` +
+  sel.innerHTML = `<option value="all">${esc(t("allSources"))}</option>` +
     top.map(([src, n]) => `<option value="${esc(src)}"${state.guideSource === src ? " selected" : ""}>${esc(src)} (${n})</option>`).join("");
 }
 
@@ -117,15 +188,15 @@ function renderGuides() {
 
   $("#guideChips").innerHTML = cats
     .filter((c) => c === "all" || counts[c])
-    .map((c) => `<button class="chip ${state.guideCategory === c ? "active" : ""}" data-cat="${c}">${c === "all" ? "全部" : CAT_LABELS[c]} (${c === "all" ? pool.length : counts[c]})</button>`)
+    .map((c) => `<button class="chip ${state.guideCategory === c ? "active" : ""}" data-cat="${c}">${c === "all" ? t("catAll") : catLabel(c)} (${c === "all" ? pool.length : counts[c]})</button>`)
     .join("");
 
   renderGuideSources();
   const list = filterGuides();
   const countEl = $("#guideCount");
-  if (countEl) countEl.textContent = `顯示 ${list.length} / ${pool.length} 篇`;
+  if (countEl) countEl.textContent = t("showing", list.length, pool.length);
   $("#guideSections").innerHTML = list.length === 0
-    ? '<p class="empty-msg">沒有符合條件的攻略，換個關鍵字或分類試試。</p>'
+    ? `<p class="empty-msg">${esc(t("noGuides"))}</p>`
     : `<div class="card-grid">${list.map(guideCard).join("")}</div>`;
 }
 
@@ -148,10 +219,10 @@ function relatedVideos(g) {
 
 function openGuideDrawer(g) {
   const rows = [
-    ["分類", g.category_zh || CAT_LABELS[g.category] || g.category],
-    ["來源", g.source],
-    ["語言", LANG_LABELS[g.lang] || g.lang],
-    ["新增日", g.found_date ? `${g.found_date}${foundLabel(g) ? `（${foundLabel(g)}）` : ""}` : ""],
+    [t("drawerCat"), catLabel(g.category)],
+    [t("drawerSource"), g.source],
+    [t("drawerLang"), LANG_LABELS[g.lang] || g.lang],
+    [t("drawerFound"), g.found_date ? `${g.found_date}${foundLabel(g) ? `（${foundLabel(g)}）` : ""}` : ""],
   ].filter(([, v]) => v);
   const rel = relatedVideos(g);
   $("#drawerBody").innerHTML = `
@@ -160,9 +231,9 @@ function openGuideDrawer(g) {
     <dl class="drawer-rows">
       ${rows.map(([k, v]) => `<div class="drawer-row"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}
     </dl>
-    ${rel.length ? `<h4 class="drawer-subtitle">相關影片</h4>
-      <ul class="drawer-videos">${rel.map((v) => `<li><a href="${esc(v.url)}" target="_blank" rel="noopener noreferrer">${esc(v.title)}</a>${(v.labels || []).length ? ` ${v.labels.map((l) => `<span class="tag gold">${esc(l)}</span>`).join(" ")}` : ""}</li>`).join("")}</ul>` : ""}
-    <a class="drawer-link" href="${esc(g.url)}" target="_blank" rel="noopener noreferrer">去原站看完整攻略 ${EXT_ICON}</a>`;
+    ${rel.length ? `<h4 class="drawer-subtitle">${esc(t("relatedVideos"))}</h4>
+      <ul class="drawer-videos">${rel.map((v) => `<li><a href="${esc(v.url)}" target="_blank" rel="noopener noreferrer">${esc(v.title)}</a>${(v.labels || []).length ? ` ${v.labels.map((l) => `<span class="tag gold">${esc(labelText(l))}</span>`).join(" ")}` : ""}</li>`).join("")}</ul>` : ""}
+    <a class="drawer-link" href="${esc(g.url)}" target="_blank" rel="noopener noreferrer">${esc(t("readFull"))} ${EXT_ICON}</a>`;
   $("#guideDrawer").classList.remove("hidden");
   $("#guideDrawerBackdrop").classList.remove("hidden");
   document.body.classList.add("drawer-open");
@@ -183,8 +254,8 @@ function qualityFilter(list, on) {
 function renderVideos() {
   const hot = qualityFilter(state.data[`videos_hot_${state.hotLang}`] || [], state.hotQualityOnly);
   const fresh = qualityFilter(state.data[`videos_new_${state.newLang}`] || [], state.newQualityOnly);
-  $("#hotGrid").innerHTML = hot.length ? hot.map((v, i) => videoCard(v, i + 1)).join("") : '<p class="empty-msg">沒有符合條件的影片。</p>';
-  $("#newGrid").innerHTML = fresh.length ? fresh.map((v) => videoCard(v)).join("") : '<p class="empty-msg">沒有符合條件的影片。</p>';
+  $("#hotGrid").innerHTML = hot.length ? hot.map((v, i) => videoCard(v, i + 1)).join("") : `<p class="empty-msg">${esc(t("noVideos"))}</p>`;
+  $("#newGrid").innerHTML = fresh.length ? fresh.map((v) => videoCard(v)).join("") : `<p class="empty-msg">${esc(t("noVideos"))}</p>`;
 }
 
 function renderBahamut() {
@@ -194,10 +265,10 @@ function renderBahamut() {
       <span class="thread-num">${i + 1}</span>
       <div class="thread-body">
         <h4><a href="${esc(b.url)}" target="_blank" rel="noopener noreferrer">${esc(b.title)}</a></h4>
-        <div class="thread-sub"><span>👤 ${esc(b.author) || "匿名"}</span><span>🕒 ${esc(b.time)}</span></div>
+        <div class="thread-sub"><span>👤 ${esc(b.author) || esc(t("anonymous"))}</span><span>🕒 ${esc(b.time)}</span></div>
       </div>
-      ${b.replies ? `<span class="reply-badge">回應 ${esc(b.replies)}</span>` : ""}
-    </div>`).join("") : '<p class="empty-msg">尚無資料。</p>';
+      ${b.replies ? `<span class="reply-badge">${esc(t("replies", b.replies))}</span>` : ""}
+    </div>`).join("") : `<p class="empty-msg">${esc(t("noData"))}</p>`;
 }
 
 function renderTweets() {
@@ -209,10 +280,10 @@ function renderTweets() {
         <span class="tweet-handle">@${esc(tw.author)}</span>
         ${tw.date ? `<span>📅 ${esc(tw.date)}</span>` : ""}
         ${typeof tw.likes === "number" ? `<span>❤️ ${tw.likes.toLocaleString()}</span>` : ""}
-        <a class="ext-link" href="${esc(tw.url)}" target="_blank" rel="noopener noreferrer" aria-label="在 X 開啟">${EXT_ICON}</a>
+        <a class="ext-link" href="${esc(tw.url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(t("openOnX"))}">${EXT_ICON}</a>
       </div>
       <p class="tweet-text"><a href="${esc(tw.url)}" target="_blank" rel="noopener noreferrer">${esc(tw.text)}</a></p>
-    </article>`).join("") : '<p class="empty-msg">尚無資料。</p>';
+    </article>`).join("") : `<p class="empty-msg">${esc(t("noData"))}</p>`;
 }
 
 
@@ -321,9 +392,9 @@ function renderMeta() {
   };
   $$("[data-meta]").forEach((el) => {
     const times = (map[el.dataset.meta] || []).map((k) => meta[k]).filter(Boolean);
-    el.textContent = times.length ? `最後更新：${times[0]}` : "尚未更新";
+    el.textContent = times.length ? t("lastUpdated", times[0]) : t("notUpdated");
   });
-  if (meta._last_run) $("#lastRun").textContent = `上次完整掃描：${meta._last_run}`;
+  if (meta._last_run) $("#lastRun").textContent = t("lastScan", meta._last_run);
 }
 
 /* ---------- search ---------- */
@@ -354,28 +425,28 @@ async function doSearch(q) {
   q = q.trim();
   if (!q) return;
   const r = localSearch(q);
-  $("#searchTitle").textContent = `「${q}」搜尋結果：共 ${r.total} 筆`;
+  $("#searchTitle").textContent = t("searchResults", q, r.total);
   let html = "";
-  if (r.guides.length) html += `<h3 class="group-title">文字 / 圖文攻略（${r.guides.length}）</h3><div class="card-grid">${r.guides.map(guideCard).join("")}</div>`;
-  if (r.hot.length) html += `<h3 class="group-title">熱門影片（${r.hot.length}）</h3><div class="video-grid">${r.hot.map((v) => videoCard(v)).join("")}</div>`;
-  if (r.new.length) html += `<h3 class="group-title">最新影片（${r.new.length}）</h3><div class="video-grid">${r.new.map((v) => videoCard(v)).join("")}</div>`;
-  if (r.bahamut.length) html += `<h3 class="group-title">巴哈討論（${r.bahamut.length}）</h3><div class="thread-list">${r.bahamut.map((b) => `
+  if (r.guides.length) html += `<h3 class="group-title">${esc(t("grpGuides", r.guides.length))}</h3><div class="card-grid">${r.guides.map(guideCard).join("")}</div>`;
+  if (r.hot.length) html += `<h3 class="group-title">${esc(t("grpHot", r.hot.length))}</h3><div class="video-grid">${r.hot.map((v) => videoCard(v)).join("")}</div>`;
+  if (r.new.length) html += `<h3 class="group-title">${esc(t("grpNew", r.new.length))}</h3><div class="video-grid">${r.new.map((v) => videoCard(v)).join("")}</div>`;
+  if (r.bahamut.length) html += `<h3 class="group-title">${esc(t("grpBahamut", r.bahamut.length))}</h3><div class="thread-list">${r.bahamut.map((b) => `
     <div class="thread-item"><div class="thread-body">
       <h4><a href="${esc(b.url)}" target="_blank" rel="noopener noreferrer">${esc(b.title)}</a></h4>
-      <div class="thread-sub"><span>👤 ${esc(b.author) || "匿名"}</span><span>🕒 ${esc(b.time)}</span></div>
+      <div class="thread-sub"><span>👤 ${esc(b.author) || esc(t("anonymous"))}</span><span>🕒 ${esc(b.time)}</span></div>
     </div></div>`).join("")}</div>`;
-  if (r.tweets.length) html += `<h3 class="group-title">X 推文（${r.tweets.length}）</h3><div class="tweet-list">${r.tweets.map((tw) => `
+  if (r.tweets.length) html += `<h3 class="group-title">${esc(t("grpTweets", r.tweets.length))}</h3><div class="tweet-list">${r.tweets.map((tw) => `
     <article class="tweet-item">
       <div class="tweet-head">
         <a class="tweet-author" href="https://x.com/${esc(tw.author)}" target="_blank" rel="noopener noreferrer">${esc(tw.author_name || tw.author)}</a>
         <span class="tweet-handle">@${esc(tw.author)}</span>
         ${tw.date ? `<span>📅 ${esc(tw.date)}</span>` : ""}
         ${typeof tw.likes === "number" ? `<span>❤️ ${tw.likes.toLocaleString()}</span>` : ""}
-        <a class="ext-link" href="${esc(tw.url)}" target="_blank" rel="noopener noreferrer" aria-label="在 X 開啟">${EXT_ICON}</a>
+        <a class="ext-link" href="${esc(tw.url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(t("openOnX"))}">${EXT_ICON}</a>
       </div>
       <p class="tweet-text"><a href="${esc(tw.url)}" target="_blank" rel="noopener noreferrer">${esc(tw.text)}</a></p>
     </article>`).join("")}</div>`;
-  $("#searchResults").innerHTML = html || `<p class="no-result">找不到符合「${esc(q)}」的內容。</p>`;
+  $("#searchResults").innerHTML = html || `<p class="no-result">${esc(t("noResult", q))}</p>`;
   switchView("search");
 }
 
@@ -396,13 +467,62 @@ function scrollToContent() {
   if (window.scrollY > top) window.scrollTo({ top });
 }
 
+/* ---------- 攻略錦集 ---------- */
+function renderFaq() {
+  const listEl = $("#faqList");
+  if (!listEl || !state.data) return;
+  const items = ((state.data.faq || {}).items || [])
+    .slice().sort((a, b) => String(b.date).localeCompare(String(a.date)) || String(b.id).localeCompare(String(a.id)));
+  $("#faqMeta").textContent = items.length ? t("faqMeta", items.length, items[0].date) : "";
+  const cats = ["", ...FAQ_CATEGORIES.filter((c) => items.some((i) => i.category === c))];
+  $("#faqCats").innerHTML = cats.map((c) =>
+    `<button class="pill${state.faqCat === c ? " active" : ""}" data-faq-cat="${esc(c)}">${esc(c ? faqCatLabel(c) : t("faqAll"))}</button>`).join("");
+  const q = state.faqText.trim().toLowerCase();
+  const list = items.filter((i) =>
+    (!state.faqCat || i.category === state.faqCat) &&
+    (!q || `${i.question} ${i.answer} ${i.question_en || ""} ${i.answer_en || ""}`.toLowerCase().includes(q)));
+  if (!list.length) { listEl.innerHTML = `<p class="empty-msg">${esc(t("faqEmpty"))}</p>`; return; }
+  let html = "";
+  for (const cat of FAQ_CATEGORIES) {
+    const group = list.filter((i) => i.category === cat);
+    if (!group.length) continue;
+    html += `<h3 class="group-title">${esc(faqCatLabel(cat))}（${group.length}）</h3>` + group.map((i) => `
+      <article class="faq-item">
+        <h4 class="faq-q">${esc(state.lang === "en" && i.question_en ? i.question_en : i.question)}</h4>
+        <p class="faq-a">${esc(state.lang === "en" && i.answer_en ? i.answer_en : i.answer)}</p>
+        <div class="faq-foot"><span>${esc(i.date)}</span>${(i.sources || []).map((src) =>
+          `<a href="${esc(src.url)}" target="_blank" rel="noopener noreferrer">${esc(src.title || t("faqSource"))}</a>`).join("")}</div>
+      </article>`).join("");
+  }
+  listEl.innerHTML = html;
+}
+
+function applyStaticI18n() {
+  $$("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
+  $$("[data-i18n-placeholder]").forEach((el) => { el.placeholder = t(el.dataset.i18nPlaceholder); });
+  $$("[data-site-lang]").forEach((btn) => btn.classList.toggle("active", btn.dataset.siteLang === state.lang));
+  document.documentElement.lang = state.lang === "en" ? "en" : "zh-Hant";
+}
+function renderAll() {
+  if (!state.data) return;
+  renderGuides(); renderVideos(); renderBahamut(); renderTweets(); renderFaq(); renderMeta();
+}
+function setLang(lang) {
+  state.lang = lang === "en" ? "en" : "zh";
+  localStorage.setItem("nioh3-lang", state.lang);
+  applyStaticI18n(); renderAll();
+}
+
 /* ---------- init ---------- */
 document.addEventListener("DOMContentLoaded", async () => {
   state.data = await (await fetch("data/site.json")).json();
-  renderGuides(); renderVideos(); renderBahamut(); renderTweets(); renderMeta();
+  applyStaticI18n(); renderAll();
   loadStory();
 
   $$(".tab").forEach((t) => t.addEventListener("click", () => switchView(t.dataset.tab)));
+  $$("[data-site-lang]").forEach((btn) => btn.addEventListener("click", () => setLang(btn.dataset.siteLang)));
+  $$(".cta-card").forEach((card) => card.addEventListener("click", () => { switchView(card.dataset.tab); document.getElementById("tabs")?.scrollIntoView({ behavior: "smooth" }); }));
+  $("#faqKeyword")?.addEventListener("input", (e) => { state.faqText = e.target.value; renderFaq(); });
 
   document.addEventListener("click", (e) => {
     const volBtn = e.target.closest(".story-volume-btn");
@@ -414,8 +534,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
     const chip = e.target.closest(".chip");
     if (chip) { state.guideCategory = chip.dataset.cat; renderGuides(); return; }
+    const faqPill = e.target.closest("[data-faq-cat]");
+    if (faqPill) { state.faqCat = faqPill.dataset.faqCat; renderFaq(); return; }
     const pill = e.target.closest(".pill");
-    if (pill) {
+    if (pill && pill.closest(".pill-group")?.dataset.langFor) {
       pill.closest(".pill-group").querySelectorAll(".pill").forEach((p) => p.classList.remove("active"));
       pill.classList.add("active");
       state[`${pill.closest(".pill-group").dataset.langFor}Lang`] = pill.dataset.lang;
