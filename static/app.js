@@ -518,6 +518,7 @@ function renderFaq() {
 
 function applyStaticI18n() {
   $$("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
+  $$("[data-i18n-html]").forEach((el) => { el.innerHTML = t(el.dataset.i18nHtml); });
   $$("[data-i18n-placeholder]").forEach((el) => { el.placeholder = t(el.dataset.i18nPlaceholder); });
   $$("[data-site-lang]").forEach((btn) => btn.classList.toggle("active", btn.dataset.siteLang === state.lang));
   document.documentElement.lang = state.lang === "en" ? "en" : "zh-Hant";
